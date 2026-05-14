@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Complete Business Suite | Record Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 28px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #4a5568;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        /* Main Content */
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+
+        input, select, textarea {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 0 3px;
+        }
+
+        /* Export/Import */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #48bb78;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Complete Business Suite</h1>
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Sales</div>
+                    <div class="stat-value" id="totalSales">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Expenses</div>
+                    <div class="stat-value" id="totalExpenses">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Profit</div>
+                    <div class="stat-value" id="profit">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Customers</div>
+                    <div class="stat-value" id="customerCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('sales')">💰 Sales</button>
+            <button class="tab-btn" onclick="switchTab('expenses')">💸 Expenses</button>
+            <button class="tab-btn" onclick="switchTab('customers')">👥 Customers</button>
+            <button class="tab-btn" onclick="switchTab('products')">📦 Products</button>
+            <button class="tab-btn" onclick="switchTab('invoices')">📄 Invoices</button>
+            <button class="tab-btn" onclick="switchTab('inventory')">🏪 Inventory</button>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="sales" class="tab-content active">
+            <h2>Record Sale</h2>
+            <div class="form-grid">
+                <input type="text" id="saleCustomer" placeholder="Customer Name">
+                <input type="text" id="saleProduct" placeholder="Product/Service">
+                <input type="number" id="saleAmount" placeholder="Amount ($)">
+                <input type="date" id="saleDate">
+                <select id="saleStatus">
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Overdue">Overdue</option>
+                </select>
+                <button onclick="addSale()">➕ Add Sale</button>
+            </div>
+            <div class="action-bar">
+                <button class="export-btn" onclick="exportData('sales')">📥 Export Sales CSV</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="salesTable">
+                    <thead>
+                        <tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="salesList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Expenses Tab -->
+        <div id="expenses" class="tab-content">
+            <h2>Record Expense</h2>
+            <div class="form-grid">
+                <input type="text" id="expenseCategory" placeholder="Category (Rent, Utilities, etc)">
+                <input type="text" id="expenseDesc" placeholder="Description">
+                <input type="number" id="expenseAmount" placeholder="Amount ($)">
+                <input type="date" id="expenseDate">
+                <button onclick="addExpense()">➕ Add Expense</button>
+            </div>
+            <div class="action-bar">
+                <button class="export-btn" onclick="exportData('expenses')">📥 Export Expenses CSV</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="expensesTable">
+                    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
+                    <tbody id="expensesList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customers Tab -->
+        <div id="customers" class="tab-content">
+            <h2>Customer Management</h2>
+            <div class="form-grid">
+                <input type="text" id="custName" placeholder="Customer Name">
+                <input type="email" id="custEmail" placeholder="Email">
+                <input type="text" id="custPhone" placeholder="Phone">
+                <textarea id="custAddress" placeholder="Address" rows="2"></textarea>
+                <button onclick="addCustomer()">➕ Add Customer</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="customersTable">
+                    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Action</th></tr></thead>
+                    <tbody id="customersList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products" class="tab-content">
+            <h2>Product/Service Catalog</h2>
+            <div class="form-grid">
+                <input type="text" id="productName" placeholder="Product Name">
+                <input type="number" id="productPrice" placeholder="Price ($)">
+                <input type="text" id="productSku" placeholder="SKU">
+                <button onclick="addProduct()">➕ Add Product</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="productsTable">
+                    <thead><tr><th>Name</th><th>Price</th><th>SKU</th><th>Action</th></tr></thead>
+                    <tbody id="productsList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Invoices Tab -->
+        <div id="invoices" class="tab-content">
+            <h2>Invoices</h2>
+            <div class="form-grid">
+                <input type="text" id="invoiceNumber" placeholder="Invoice #">
+                <input type="text" id="invoiceCustomer" placeholder="Customer">
+                <input type="number" id="invoiceAmount" placeholder="Amount">
+                <input type="date" id="invoiceDate">
+                <select id="invoiceStatus">
+                    <option value="Sent">Sent</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Overdue">Overdue</option>
+                </select>
+                <button onclick="addInvoice()">➕ Add Invoice</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="invoicesTable">
+                    <thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="invoicesList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <h2>Inventory Management</h2>
+            <div class="form-grid">
+                <input type="text" id="invName" placeholder="Item Name">
+                <input type="number" id="invQuantity" placeholder="Quantity">
+                <input type="number" id="invCost" placeholder="Cost per unit">
+                <button onclick="addInventory()">➕ Add Stock</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="inventoryTable">
+                    <thead><tr><th>Item</th><th>Quantity</th><th>Cost/Unit</th><th>Total Value</th><th>Action</th></tr></thead>
+                    <tbody id="inventoryList"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data stores
+        let salesData = [];
+        let expensesData = [];
+        let customersData = [];
+        let productsData = [];
+        let invoicesData = [];
+        let inventoryData = [];
+
+        // Load data from localStorage
+        function loadData() {
+            salesData = JSON.parse(localStorage.getItem('business_sales') || '[]');
+            expensesData = JSON.parse(localStorage.getItem('business_expenses') || '[]');
+            customersData = JSON.parse(localStorage.getItem('business_customers') || '[]');
+            productsData = JSON.parse(localStorage.getItem('business_products') || '[]');
+            invoicesData = JSON.parse(localStorage.getItem('business_invoices') || '[]');
+            inventoryData = JSON.parse(localStorage.getItem('business_inventory') || '[]');
+            
+            renderAll();
+        }
+
+        // Save all data
+        function saveAll() {
+            localStorage.setItem('business_sales', JSON.stringify(salesData));
+            localStorage.setItem('business_expenses', JSON.stringify(expensesData));
+            localStorage.setItem('business_customers', JSON.stringify(customersData));
+            localStorage.setItem('business_products', JSON.stringify(productsData));
+            localStorage.setItem('business_invoices', JSON.stringify(invoicesData));
+            localStorage.setItem('business_inventory', JSON.stringify(inventoryData));
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalSales = salesData.reduce((sum, sale) => sum + sale.amount, 0);
+            const totalExpenses = expensesData.reduce((sum, exp) => sum + exp.amount, 0);
+            const profit = totalSales - totalExpenses;
+            document.getElementById('totalSales').textContent = `$${totalSales.toFixed(2)}`;
+            document.getElementById('totalExpenses').textContent = `$${totalExpenses.toFixed(2)}`;
+            document.getElementById('profit').textContent = `$${profit.toFixed(2)}`;
+            document.getElementById('customerCount').textContent = customersData.length;
+        }
+
+        // Sales functions
+        function addSale() {
+            const sale = {
+                id: Date.now(),
+                date: document.getElementById('saleDate').value || new Date().toISOString().split('T')[0],
+                customer: document.getElementById('saleCustomer').value,
+                product: document.getElementById('saleProduct').value,
+                amount: parseFloat(document.getElementById('saleAmount').value),
+                status: document.getElementById('saleStatus').value
+            };
+            if (!sale.customer || !sale.product || isNaN(sale.amount)) {
+                alert('Please fill all fields');
+                return;
+            }
+            salesData.push(sale);
+            saveAll();
+            renderSales();
+            clearSaleForm();
+        }
+
+        function deleteSale(id) {
+            salesData = salesData.filter(s => s.id !== id);
+            saveAll();
+            renderSales();
+        }
+
+        function renderSales() {
+            const tbody = document.getElementById('salesList');
+            tbody.innerHTML = salesData.map(sale => `
+                <tr>
+                    <td>${sale.date}</td>
+                    <td>${sale.customer}</td>
+                    <td>${sale.product}</td>
+                    <td>$${sale.amount.toFixed(2)}</td>
+                    <td><span style="padding:3px 8px;border-radius:8px;background:${sale.status === 'Paid' ? '#c6f6d5' : '#fed7d7'}">${sale.status}</span></td>
+                    <td><button class="action-btn delete-btn" onclick="deleteSale(${sale.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Expenses
+        function addExpense() {
+            const expense = {
+                id: Date.now(),
+                date: document.getElementById('expenseDate').value || new Date().toISOString().split('T')[0],
+                category: document.getElementById('expenseCategory').value,
+                description: document.getElementById('expenseDesc').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value)
+            };
+            if (!expense.category || isNaN(expense.amount)) {
+                alert('Please fill all fields');
+                return;
+            }
+            expensesData.push(expense);
+            saveAll();
+            renderExpenses();
+            clearExpenseForm();
+        }
+
+        function deleteExpense(id) {
+            expensesData = expensesData.filter(e => e.id !== id);
+            saveAll();
+            renderExpenses();
+        }
+
+        function renderExpenses() {
+            const tbody = document.getElementById('expensesList');
+            tbody.innerHTML = expensesData.map(exp => `
+                <tr>
+                    <td>${exp.date}</td>
+                    <td>${exp.category}</td>
+                    <td>${exp.description}</td>
+                    <td>$${exp.amount.toFixed(2)}</td>
+                    <td><button class="action-btn delete-btn" onclick="deleteExpense(${exp.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Customers
+        function addCustomer() {
+            const customer = {
+                id: Date.now(),
+                name: document.getElementById('custName').value,
+                email: document.getElementById('custEmail').value,
+                phone: document.getElementById('custPhone').value,
+                address: document.getElementById('custAddress').value
+            };
+            if (!customer.name) {
+                alert('Customer name required');
+                return;
+            }
+            customersData.push(customer);
+            saveAll();
+            renderCustomers();
+            clearCustomerForm();
+        }
+
+        function deleteCustomer(id) {
+            customersData = customersData.filter(c => c.id !== id);
+            saveAll();
+            renderCustomers();
+        }
+
+        function renderCustomers() {
+            const tbody = document.getElementById('customersList');
+            tbody.innerHTML = customersData.map(cust => `
+                <tr>
+                    <td>${cust.name}</td>
+                    <td>${cust.email || '-'}</td>
+                    <td>${cust.phone || '-'}</td>
+                    <td>${cust.address || '-'}</td>
+                    <td><button class="action-btn delete-btn" onclick="deleteCustomer(${cust.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Products
+        function addProduct() {
+            const product = {
+                id: Date.now(),
+                name: document.getElementById('productName').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                sku: document.getElementById('productSku').value
+            };
+            if (!product.name || isNaN(product.price)) {
+                alert('Product name and price required');
+                return;
+            }
+            productsData.push(product);
+            saveAll();
+            renderProducts();
+            clearProductForm();
+        }
+
+        function deleteProduct(id) {
+            productsData = productsData.filter(p => p.id !== id);
+            saveAll();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const tbody = document.getElementById('productsList');
+            tbody.innerHTML = productsData.map(prod => `
+                <tr>
+                    <td>${prod.name}</td>
+                    <td>$${prod.price.toFixed(2)}</td>
+                    <td>${prod.sku || '-'}</td>
+                    <td><button class="action-btn delete-btn" onclick="deleteProduct(${prod.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Invoices
+        function addInvoice() {
+            const invoice = {
+                id: Date.now(),
+                number: document.getElementById('invoiceNumber').value,
+                customer: document.getElementById('invoiceCustomer').value,
+                amount: parseFloat(document.getElementById('invoiceAmount').value),
+                date: document.getElementById('invoiceDate').value || new Date().toISOString().split('T')[0],
+                status: document.getElementById('invoiceStatus').value
+            };
+            if (!invoice.number || !invoice.customer || isNaN(invoice.amount)) {
+                alert('Please fill all fields');
+                return;
+            }
+            invoicesData.push(invoice);
+            saveAll();
+            renderInvoices();
+            clearInvoiceForm();
+        }
+
+        function deleteInvoice(id) {
+            invoicesData = invoicesData.filter(i => i.id !== id);
+            saveAll();
+            renderInvoices();
+        }
+
+        function renderInvoices() {
+            const tbody = document.getElementById('invoicesList');
+            tbody.innerHTML = invoicesData.map(inv => `
+                <tr>
+                    <td>${inv.number}</td>
+                    <td>${inv.customer}</td>
+                    <td>$${inv.amount.toFixed(2)}</td>
+                    <td>${inv.date}</td>
+                    <td><span style="padding:3px 8px;border-radius:8px;background:${inv.status === 'Paid' ? '#c6f6d5' : '#fed7d7'}">${inv.status}</span></td>
+                    <td><button class="action-btn delete-btn" onclick="deleteInvoice(${inv.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Inventory
+        function addInventory() {
+            const item = {
+                id: Date.now(),
+                name: document.getElementById('invName').value,
+                quantity: parseInt(document.getElementById('invQuantity').value),
+                cost: parseFloat(document.getElementById('invCost').value)
+            };
+            if (!item.name || isNaN(item.quantity) || isNaN(item.cost)) {
+                alert('Please fill all fields');
+                return;
+            }
+            inventoryData.push(item);
+            saveAll();
+            renderInventory();
+            clearInventoryForm();
+        }
+
+        function deleteInventory(id) {
+            inventoryData = inventoryData.filter(i => i.id !== id);
+            saveAll();
+            renderInventory();
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryList');
+            tbody.innerHTML = inventoryData.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${item.cost.toFixed(2)}</td>
+                    <td>$${(item.quantity * item.cost).toFixed(2)}</td>
+                    <td><button class="action-btn delete-btn" onclick="deleteInventory(${item.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // Export data as CSV
+        function exportData(type) {
+            let data, headers, filename;
+            switch(type) {
+                case 'sales':
+                    data = salesData;
+                    headers = ['Date','Customer','Product','Amount','Status'];
+                    filename = 'business_sales.csv';
+                    break;
+                case 'expenses':
+                    data = expensesData;
+                    headers = ['Date','Category','Description','Amount'];
+                    filename = 'business_expenses.csv';
+                    break;
+                default: return;
+            }
+            
+            let csv = headers.join(',') + '\n';
+            data.forEach(row => {
+                const values = headers.map(h => {
+                    let val = row[h.toLowerCase()] || '';
+                    return `"${val}"`;
+                });
+                csv += values.join(',') + '\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // Clear forms
+        function clearSaleForm() {
+            document.getElementById('saleCustomer').value = '';
+            document.getElementById('saleProduct').value = '';
+            document.getElementById('saleAmount').value = '';
+            document.getElementById('saleStatus').value = 'Paid';
+        }
+        function clearExpenseForm() {
+            document.getElementById('expenseCategory').value = '';
+            document.getElementById('expenseDesc').value = '';
+            document.getElementById('expenseAmount').value = '';
+        }
+        function clearCustomerForm() {
+            document.getElementById('custName').value = '';
+            document.getElementById('custEmail').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custAddress').value = '';
+        }
+        function clearProductForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productSku').value = '';
+        }
+        function clearInvoiceForm() {
+            document.getElementById('invoiceNumber').value = '';
+            document.getElementById('invoiceCustomer').value = '';
+            document.getElementById('invoiceAmount').value = '';
+            document.getElementById('invoiceStatus').value = 'Sent';
+        }
+        function clearInventoryForm() {
+            document.getElementById('invName').value = '';
+            document.getElementById('invQuantity').value = '';
+            document.getElementById('invCost').value = '';
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render all
+        function renderAll() {
+            renderSales();
+            renderExpenses();
+            renderCustomers();
+            renderProducts();
+            renderInvoices();
+            renderInventory();
+            updateStats();
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
